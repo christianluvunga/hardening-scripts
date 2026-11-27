@@ -11,7 +11,7 @@ viser une qualité de production.
   du service pour ne jamais risquer un verrouillage.
 - **MFA** : installe le module PAM Google Authenticator et rend la double authentification
   SSH obligatoire **seulement** une fois qu'un secret MFA existe réellement pour
-  l'utilisateur — jamais avant, pour ne pas se retrouver bloqué dehors.
+  l'utilisateur - jamais avant, pour ne pas se retrouver bloqué dehors.
 - **Pare-feu (UFW)** : active une politique par défaut « tout refuser en entrée », sans
   jamais réinitialiser ni dupliquer une règle déjà en place sur le port 22.
 - **Fail2ban** : installé et activé contre les tentatives de connexion répétées.
