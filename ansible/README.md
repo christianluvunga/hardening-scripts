@@ -1,4 +1,4 @@
-# Playbook Ansible — durcissement automatisé
+# Playbook Ansible - durcissement automatisé
 
 Playbook Ansible qui reprend et automatise le durcissement manuel de `harden.sh`
 (voir le README principal), pour appliquer les mêmes règles à plusieurs serveurs
