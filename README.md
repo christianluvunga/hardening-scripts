@@ -41,5 +41,11 @@ viser une qualité de production.
 ## Limites assumées
 
 Script pensé pour un petit serveur Ubuntu/Debian de labo ou de faible envergure ; il ne
-remplace pas un outil de gestion de configuration (Ansible, etc.) pour un parc de
-machines plus large.
+remplace pas un outil de gestion de configuration pour un parc de machines plus large.
+
+## Et pour plusieurs machines ?
+
+Voir [`ansible/`](./ansible) : un playbook Ansible qui reprend les mêmes principes de
+durcissement, mais applicable de façon cohérente et idempotente à plusieurs serveurs à la
+fois, avec un compte de service dédié compatible MFA et une attention particulière à ne
+jamais écraser une configuration SSH existante.

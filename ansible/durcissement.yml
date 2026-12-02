@@ -1,0 +1,84 @@
+---
+- name: Durcissement de base d'un serveur Ubuntu
+  hosts: serveurs
+  become: true
+  tasks:
+    - name: Appliquer les mises à jour
+      ansible.builtin.apt:
+        update_cache: true
+        upgrade: dist
+
+    - name: Installer les paquets de sécurité
+      ansible.builtin.apt:
+        name: [ufw, fail2ban, auditd, unattended-upgrades, libpam-pwquality]
+        state: present
+
+    - name: Politique de mots de passe robuste (pwquality)
+      ansible.builtin.lineinfile:
+        path: /etc/security/pwquality.conf
+        regexp: '^#?\s*minlen'
+        line: 'minlen = 14'
+        create: true
+
+    - name: Activer et démarrer fail2ban
+      ansible.builtin.systemd:
+        name: fail2ban
+        enabled: true
+        state: started
+
+    - name: Lister les services disponibles
+      ansible.builtin.service_facts:
+
+    - name: Désactiver avahi-daemon si présent (non nécessaire sur un serveur)
+      ansible.builtin.systemd:
+        name: avahi-daemon
+        enabled: false
+        masked: true
+        state: stopped
+      when: "'avahi-daemon.service' in ansible_facts.services"
+
+    - name: Configuration SSH durcie
+      ansible.builtin.copy:
+        dest: /etc/ssh/sshd_config.d/05-ansible-complement.conf
+        mode: "0600"
+        content: |
+          PermitRootLogin no
+          PasswordAuthentication no
+          MaxAuthTries 3
+          X11Forwarding no
+      notify: Redémarrer ssh
+
+    - name: Autoriser SSH depuis le labo seulement
+      community.general.ufw:
+        rule: allow
+        port: "22"
+        proto: tcp
+        src: 192.168.56.0/24
+
+    - name: Refus par défaut du trafic entrant
+      community.general.ufw:
+        default: deny
+        direction: incoming
+
+    - name: Activer le pare-feu
+      community.general.ufw:
+        state: enabled
+
+    - name: Paramètres noyau
+      ansible.posix.sysctl:
+        name: "{{ item.name }}"
+        value: "{{ item.value }}"
+        sysctl_set: true
+        state: present
+        reload: true
+      loop:
+        - { name: net.ipv4.tcp_syncookies, value: "1" }
+        - { name: net.ipv4.conf.all.accept_redirects, value: "0" }
+        - { name: net.ipv4.conf.all.send_redirects, value: "0" }
+        - { name: kernel.randomize_va_space, value: "2" }
+
+  handlers:
+    - name: Redémarrer ssh
+      ansible.builtin.service:
+        name: ssh
+        state: restarted
